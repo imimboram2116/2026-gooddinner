@@ -655,7 +655,7 @@ $("#duel").onclick = e => {
     renderDuel(true);
   }, 650);
 };
-$("#start").onclick = startCup;
+$("#start").onclick = () => askWho("누구세요?", name => { me = name; startCup(); });
 $("#cup-exit").onclick = () => { show("home"); };
 
 /* ───────── D. 순위 조정 ───────── */
@@ -736,16 +736,22 @@ function notifyDecision(name) {
   });
   try { fetch(NOTIFY_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, keepalive: true }); } catch {}
 }
+/* 누구인지는 "장소 고르기 가보자고"를 누를 때 고른다. 공유 링크로 들어와 바로 순위를 고친 경우처럼 아직 모르면 결정할 때 묻는다. */
+let me = "", whoNext = null;
+function askWho(title, next) { $("#who-title").textContent = title; whoNext = next; $("#who").hidden = false; }
 $("#who-names").innerHTML = PEOPLE.map(n => `<button data-name="${esc(n)}">${esc(n)}</button>`).join("");
-$("#confirm").onclick = () => { $("#who").hidden = false; };
 $("#who-cancel").onclick = () => { $("#who").hidden = true; };
 $("#who").onclick = e => { if (e.target.id === "who") $("#who").hidden = true; };
 $("#who-names").onclick = e => {
   const b = e.target.closest("button[data-name]"); if (!b) return;
   $("#who").hidden = true;
-  notifyDecision(b.dataset.name);
-  renderResult(false); show("result"); history.replaceState(null, "", resultUrl().replace(location.origin, ""));
+  whoNext(b.dataset.name);
 };
+function decide(name) {
+  notifyDecision(name);
+  renderResult(false); show("result"); history.replaceState(null, "", resultUrl().replace(location.origin, ""));
+}
+$("#confirm").onclick = () => { if (me) decide(me); else askWho("누가 정했나요?", name => { me = name; decide(name); }); };
 
 /* ───────── E. 결과 + 공유 ───────── */
 const SHOW_PRICE = /(^#|&)price(&|$)/.test(location.hash);
