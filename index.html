@@ -764,20 +764,20 @@ function loadKakao() {
 }
 async function shareKakao() {
   const w = PLACES[order[0]], url = resultUrl();
-  const text = `우리들의 맛집 월드컵 1위는 ${w.name}! ${fmtDate(w.date)} ${w.time}` + (jjim.size ? `\n찜콩: ${[...jjim].map(i => WAITLIST[i].name).join(", ")}` : "");
+  const text = `연말파티, 여기로 정했다! ${w.name} ${fmtDate(w.date)} ${w.time}` + (jjim.size ? `\n찜콩: ${[...jjim].map(i => WAITLIST[i].name).join(", ")}` : "");
   if (KAKAO_JS_KEY) {
     try {
       const Kakao = await loadKakao();
       if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
       Kakao.Share.sendDefault({
         objectType: "feed",
-        content: { title: "우리들의 맛집 월드컵 결과", description: text, imageUrl: img(w, 800), link: { mobileWebUrl: url, webUrl: url } },
+        content: { title: "연말파티, 여기로 정했다!", description: text, imageUrl: img(w, 800), link: { mobileWebUrl: url, webUrl: url } },
         buttons: [{ title: "순위 전체 보기", link: { mobileWebUrl: url, webUrl: url } }],
       });
       return;
     } catch (e) { /* 키나 도메인 설정이 안 맞으면 아래 기본 공유로 넘어간다 */ }
   }
-  if (navigator.share) { try { await navigator.share({ title: "우리들의 맛집 월드컵 결과", text, url }); } catch {} return; }
+  if (navigator.share) { try { await navigator.share({ title: "연말파티, 여기로 정했다!", text, url }); } catch {} return; }
   copyLink();
 }
 $("#kakao").onclick = shareKakao;
