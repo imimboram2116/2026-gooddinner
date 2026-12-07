@@ -797,8 +797,7 @@ function renderResult(shared) {
     </div>
     <ol class="rc-list">${order.slice(1).map((id, k) => { const p = PLACES[id]; return `
       <li><span class="r num">${k + 2}</span><span class="n">${esc(p.name)}<small>${shortDate(p.date)} ${p.time}${p.seat ? ` ${esc(p.seat)}` : ""}</small></span><span class="pr num price-el">${won(p.price)}</span></li>`; }).join("")}</ol>
-    ${jjim.size ? `<div class="rc-jjim"><h4>빈자리 나면 여기도 찜콩!</h4>${[...jjim].map(i => `<p>${esc(WAITLIST[i].name)}<small>${WAITLIST[i].slots.join(", ")}</small></p>`).join("")}</div>` : ""}
-    <div class="rc-foot">우리들의 모임 장소 월드컵</div>`;
+    ${jjim.size ? `<div class="rc-jjim"><h4>빈자리 나면 여기도 찜콩!</h4>${[...jjim].map(i => `<p>${esc(WAITLIST[i].name)}<small>${WAITLIST[i].slots.join(", ")}</small></p>`).join("")}</div>` : ""}`;
   $("#edit").parentElement.style.gridTemplateColumns = shared ? "1fr" : "1fr 1fr";
   $("#edit").hidden = shared;
 }
