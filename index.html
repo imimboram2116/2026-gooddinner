@@ -213,9 +213,10 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
 .deck-card .dc-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
 .deck-card h3 { margin: 10px 0 2px; font-size: 22px; font-weight: 800; letter-spacing: -0.035em; }
 .deck-card .menu { margin: 0; font-size: 13.5px; color: var(--ink-3); }
-.deck-card .jjim { margin-top: auto; align-self: flex-start; }
-.deck-thumbs { display: flex; gap: 10px; margin-top: 22px; }
-.deck-thumbs button { width: 56px; height: 56px; border-radius: 14px; overflow: hidden; padding: 0; opacity: .55; border: 2px solid transparent; transition: opacity .2s, border-color .2s; }
+.deck-card .wait-foot { margin-top: auto; }
+.deck-card .more { margin-top: 0; }
+.deck-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+.deck-thumbs button { aspect-ratio: 1; border-radius: 14px; overflow: hidden; padding: 0; opacity: .55; border: 2px solid transparent; transition: opacity .2s, border-color .2s; }
 .deck-thumbs button.on { opacity: 1; border-color: var(--bg); }
 .deck-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .deck-nav { display: flex; justify-content: center; gap: 48px; margin-top: 18px; }
@@ -543,7 +544,7 @@ function renderDeck() {
         <div class="slots">${p.slots.map(t => `<span class="slot">${esc(t)}</span>`).join("")}</div>
         <h3>${esc(p.name)}</h3>
         <p class="menu">${esc(p.city)} ${esc(p.area)} | ${esc(p.kind)}</p>
-        ${jjimBtn(i)}
+        <div class="wait-foot"><span class="more">자세히 보기 ${ARROW}</span>${jjimBtn(i)}</div>
       </div>
     </div>`).join("");
   $("#deck-thumbs").innerHTML = WAITLIST.map((p, i) => `<button data-i="${i}" aria-label="${esc(p.name)}"><img referrerpolicy="no-referrer" src="${img(p)}" alt=""></button>`).join("");
