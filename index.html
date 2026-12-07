@@ -338,7 +338,7 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
   <div class="who-card">
     <h3 id="who-title">누가 정했나요?</h3>
     <div class="who-names" id="who-names"></div>
-    <button class="who-cancel" id="who-cancel">취소</button>
+    <button class="who-cancel" id="who-cancel">앗! 잘못왔어요</button>
   </div>
 </div>
 
@@ -656,7 +656,7 @@ $("#duel").onclick = e => {
     renderDuel(true);
   }, 650);
 };
-$("#start").onclick = () => { if (me) startCup(); else askWho("혹시 누구..시죠👀?", name => { setMe(name); startCup(); }); };
+$("#start").onclick = () => { if (me) startCup(); else askWho("혹시 누구시죠👀?", name => { setMe(name); startCup(); }); };
 $("#cup-exit").onclick = () => { show("home"); };
 
 /* ───────── D. 순위 조정 ───────── */
@@ -745,7 +745,13 @@ function setMe(name) {
 }
 function askWho(title, next) { $("#who-title").textContent = title; whoNext = next; $("#who").hidden = false; }
 $("#who-names").innerHTML = PEOPLE.map(n => `<button data-name="${esc(n)}">${esc(n)}</button>`).join("");
-$("#who-cancel").onclick = () => { $("#who").hidden = true; };
+/* "앗! 잘못왔어요": 창을 닫는다. 카카오톡 안에서 열었으면 카톡 브라우저를 닫고, 아니면 탭 닫기를 시도한다.
+   브라우저가 탭 닫기를 막으면 이름 고르는 창만 닫힌다. */
+$("#who-cancel").onclick = () => {
+  $("#who").hidden = true;
+  if (/KAKAOTALK/i.test(navigator.userAgent)) { location.href = "kakaotalk://inappbrowser/close"; return; }
+  window.close();
+};
 $("#who").onclick = e => { if (e.target.id === "who") $("#who").hidden = true; };
 $("#who-names").onclick = e => {
   const b = e.target.closest("button[data-name]"); if (!b) return;
@@ -758,7 +764,7 @@ function decide(name) {
 }
 $("#confirm").onclick = () => { if (me) decide(me); else askWho("누가 정했나요?", name => { setMe(name); decide(name); }); };
 // 처음 들어오면 누구인지부터 묻는다. 공유받은 결과 링크(#r=)로 들어온 경우는 결과를 먼저 보여준다.
-if (!/^#r=/.test(location.hash)) askWho("혹시 누구..시죠👀?", setMe);
+if (!/^#r=/.test(location.hash)) askWho("혹시 누구시죠👀?", setMe);
 
 /* ───────── E. 결과 + 공유 ───────── */
 const SHOW_PRICE = /(^#|&)price(&|$)/.test(location.hash);
