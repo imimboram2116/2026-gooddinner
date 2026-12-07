@@ -111,6 +111,13 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .btn svg { width: 20px; height: 20px; }
 
 /* B. 상세 바텀시트 */
+.who { position: fixed; inset: 0; z-index: 40; background: rgba(42,33,28,.48); display: grid; place-items: center; padding: 24px; }
+.who[hidden] { display: none; }
+.who-card { width: 100%; max-width: 340px; background: var(--paper); border-radius: 22px; padding: 24px 20px 14px; }
+.who-card h3 { margin: 0 0 16px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; text-align: center; }
+.who-names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.who-names button { padding: 14px 0; border-radius: 14px; background: var(--beige); color: var(--ink); font-size: 16px; font-weight: 700; }
+.who-cancel { display: block; margin: 10px auto 0; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--ink-3); }
 .dim { position: fixed; inset: 0; background: rgba(42,33,28,.48); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30; }
 .dim.on { opacity: 1; pointer-events: auto; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-width: 430px; margin: 0 auto; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-radius: 26px 26px 0 0; transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); padding-bottom: calc(28px + var(--safe-b)); }
@@ -297,7 +304,7 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
     </div>
     <div class="rank-tools"><span id="rank-state"></span><button class="reset" id="reset" hidden>월드컵 결과로 되돌리기</button></div>
     <ol class="rank-list" id="rank-list"></ol>
-    <div class="cta-bar"><button class="btn dark" id="confirm">이렇게 결정할게요</button></div>
+    <div class="cta-bar"><button class="btn dark" id="confirm">너로 정했다!</button></div>
   </section>
 
   <!-- E. 결과 -->
@@ -326,6 +333,13 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
   <div id="sheet-content"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="who" id="who" hidden role="dialog" aria-modal="true" aria-labelledby="who-title">
+  <div class="who-card">
+    <h3 id="who-title">누가 정했나요?</h3>
+    <div class="who-names" id="who-names"></div>
+    <button class="who-cancel" id="who-cancel">취소</button>
+  </div>
+</div>
 
 <script>
 /* ───────── 데이터 ─────────
@@ -709,7 +723,29 @@ $("#rank-list").addEventListener("pointerdown", e => {
   h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 });
 $("#reset").onclick = () => { order = base.slice(); renderRank(); };
-$("#confirm").onclick = () => { renderResult(false); show("result"); history.replaceState(null, "", resultUrl().replace(location.origin, "")); };
+/* "너로 정했다!": 누가 정했는지 고르면 결과를 Apps Script로 보내고, Apps Script가 슬랙 #보람-비서에 올린다.
+   NOTIFY_URL이 비어 있으면 알림 없이 결과 화면으로만 넘어간다. */
+const NOTIFY_URL = "https://script.google.com/macros/s/AKfycbxaVjGEO2RyfTBBZxl9mta6V1ytk3zmzuy8DU0LFsgJnbAqmkLGYBb-uZw8Zjqrd3QYeg/exec";
+function notifyDecision(name) {
+  if (!NOTIFY_URL) return;
+  const body = JSON.stringify({
+    name,
+    ranking: order.map((id, k) => `${k + 1}. ${PLACES[id].name} ${fmtDate(PLACES[id].date)} ${PLACES[id].time}`),
+    jjim: [...jjim].map(i => WAITLIST[i].name),
+    url: resultUrl(),
+  });
+  try { fetch(NOTIFY_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, keepalive: true }); } catch {}
+}
+$("#who-names").innerHTML = PEOPLE.map(n => `<button data-name="${esc(n)}">${esc(n)}</button>`).join("");
+$("#confirm").onclick = () => { $("#who").hidden = false; };
+$("#who-cancel").onclick = () => { $("#who").hidden = true; };
+$("#who").onclick = e => { if (e.target.id === "who") $("#who").hidden = true; };
+$("#who-names").onclick = e => {
+  const b = e.target.closest("button[data-name]"); if (!b) return;
+  $("#who").hidden = true;
+  notifyDecision(b.dataset.name);
+  renderResult(false); show("result"); history.replaceState(null, "", resultUrl().replace(location.origin, ""));
+};
 
 /* ───────── E. 결과 + 공유 ───────── */
 const SHOW_PRICE = /(^#|&)price(&|$)/.test(location.hash);
