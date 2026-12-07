@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F7F2EA">
 <title>우리들의 모임 장소 월드컵</title>
 <meta property="og:title" content="우리들의 모임 장소 월드컵">
-<meta property="og:description" content="소희, 기용네, 선용, 나. 어디서 만날지 월드컵으로 정해요.">
+<meta property="og:description" content="소이, 기용, 선용, 보람. 어디서 만날지 월드컵으로 정해요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root {
@@ -36,6 +36,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* A. 후보 둘러보기 */
 .masthead { padding: 28px 0 8px; }
 .issue { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--ink-3); padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+.issue .issue-tag { font-weight: 700; letter-spacing: .14em; color: var(--accent); }
 .people { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .people span { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--beige); color: var(--ink-2); }
 .count-row { margin: 40px 0 16px; padding-top: 16px; border-top: 2px solid var(--ink); }
@@ -247,20 +248,19 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
   <!-- A. 후보 둘러보기 -->
   <section class="screen on" id="home">
     <header class="masthead">
-      <div class="issue"><span>DECEMBER GATHERING</span><span class="num">2026 겨울호</span></div>
-      <p class="kicker" style="margin:22px 0 0">Place World Cup</p>
-      <h1 class="h-display">우리들의<br>모임 장소 <em>월드컵</em></h1>
-      <p class="lead">후보를 천천히 구경하고, 둘 중 하나씩 골라<br>이번 모임 장소를 정해요.</p>
+      <div class="issue"><span class="issue-tag">Invitation</span><span class="num">2026 good goodbye</span></div>
+      <h1 class="h-display" style="margin-top:32px"><em>연말파티</em> 피치 올려!</h1>
+      <p class="lead">갈만한 장소들을 골라 봤어요<br>천천히 둘러보세요</p>
       <div class="people" id="people-home"></div>
     </header>
     <div class="count-row"><span class="sec-no">PART 1</span><div class="sec-title"><h2>예약 확정</h2><span class="cnt num"><span id="count"></span>곳</span></div></div>
     <div class="feed" id="feed"></div>
     <section class="wait-sec">
       <div class="count-row wait-head" style="margin-top:56px"><span class="sec-no">PART 2</span><div class="sec-title"><h2>빈자리 대기 중</h2><span class="cnt num"><span id="wcount"></span>곳</span></div></div>
-      <p class="wait-lead">예약 대기 중인 곳이라 월드컵에는 안 들어가요. 빈자리가 나면 시도해볼게요. 가고 싶은 곳에 찜콩해주세요.</p>
+      <p class="wait-lead">사실은 여기가 가고 싶었... 빈자리가 나면 시도는 해보려고요.<br>이 중에서 마음에 드는데가 있다면 찜콩해봐요</p>
       <div class="feed" id="wfeed"></div>
     </section>
-    <div class="cta-bar"><button class="btn" id="start">장소 월드컵 시작하기
+    <div class="cta-bar"><button class="btn" id="start">장소 고르기 가보자고
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </section>
 
@@ -286,12 +286,12 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
   <section class="screen" id="rank">
     <div class="rank-head">
       <p class="kicker">Ranking</p>
-      <h1 class="h-display" style="font-size:30px">최종 순위를<br>정해주세요</h1>
-      <p class="lead">월드컵 결과예요. 손잡이를 끌거나 화살표로 순서를 바꿀 수 있어요.</p>
+      <h1 class="h-display" style="font-size:30px">선호별로 순위를 매겼어요</h1>
+      <p class="lead">여기서도 순서를 바꿀 수 있어요</p>
     </div>
-    <div class="rank-tools"><span id="rank-state">월드컵 결과 그대로</span><button class="reset" id="reset" hidden>월드컵 결과로 되돌리기</button></div>
+    <div class="rank-tools"><span id="rank-state"></span><button class="reset" id="reset" hidden>월드컵 결과로 되돌리기</button></div>
     <ol class="rank-list" id="rank-list"></ol>
-    <div class="cta-bar"><button class="btn dark" id="confirm">이 순위로 확정하기</button></div>
+    <div class="cta-bar"><button class="btn dark" id="confirm">이렇게 결정할게요</button></div>
   </section>
 
   <!-- E. 결과 -->
@@ -326,11 +326,11 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
    후보 정보는 캐치테이블 매장 페이지에서 옮겨 적었다 (2026-12-07 확인).
    price: 그 시간대 코스 1인 가격(원, 주류 별도), course: 그 가격의 코스 이름
    img: 대표 사진 주소, link: 캐치테이블 매장 링크, seat: 좌석 메모(룸 등) */
-const PEOPLE = ["소희", "기용네", "선용", "나"];
+const PEOPLE = ["소이", "기용", "선용", "보람"];
 const CT = "https://ugc-images.catchtable.co.kr/";
 const PLACES = [
   { name: "아카리 청담", city: "서울", date: "2026-12-26", time: "14:00", seat: "메인 다찌", area: "청담", kind: "스시 오마카세",
-    concept: "청담동 신축 건물 8층, 청담 전경이 펼쳐지는 프라이빗 하이엔드 스시 오마카세", tags: ["높은 층고", "개방감 있는 통창", "북해도 우니", "흑미 아이스크림"],
+    concept: "청담동 신축 건물 8층, 청담 전경이 펼쳐지는 프라이빗 하이엔드 스시 오마카세", tags: ["높은 층고", "통창", "북해도 우니", "흑미 아이스크림"],
     price: 150000, course: "런치 오마카세", img: "catchtable/shopinfo/s3SUJH91ibblx4f-5uZoDIQ/d4028463d7c94bbdb9570d1bbe7d3a15",
     imgs: ["catchtable/shopinfo/s3SUJH91ibblx4f-5uZoDIQ/280e9b1903a44e52a2a832ec4ba8ef86", "catchtable/shopinfo/s3SUJH91ibblx4f-5uZoDIQ/4ce68cce43594a8aa454c00b18dfa649", "catchtable/shopinfo/s3SUJH91ibblx4f-5uZoDIQ/a3793e6668294aacac586329bb317619", "catchtable/shopinfo/s3SUJH91ibblx4f-5uZoDIQ/6f90d159ac724271869373db6e27071b", "rv/s3SUJH91ibblx4f-5uZoDIQ/276498acea594b329ac500883a1f603d", "catchtable/shopinfo/s3SUJH91ibblx4f-5uZoDIQ/ea1300e9719f475ab803d03885e5b0c4"],
     freeCancel: "12/21(월)", // 규정상 4일 전(12/22)까지 수수료 없음, 하루 여유
@@ -438,9 +438,9 @@ let toastT;
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1700); };
 const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
 const peopleHtml = () => PEOPLE.map(n => `<span>${esc(n)}</span>`).join("");
+$("#people-home").innerHTML = peopleHtml();
 
 /* ───────── A. 후보 목록 ───────── */
-$("#people-home").innerHTML = peopleHtml();
 $("#count").textContent = PLACES.length;
 $("#feed").innerHTML = PLACES.map((p, i) => `
   <button class="card" data-id="${i}" aria-label="${esc(p.name)} 상세 보기">
@@ -651,7 +651,7 @@ const DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const GRIP = `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>`;
 function renderRank() {
   const changed = order.some((id, k) => id !== base[k]);
-  $("#rank-state").textContent = changed ? "직접 고친 순위" : "월드컵 결과 그대로";
+  $("#rank-state").textContent = changed ? "직접 고친 순위" : "";
   $("#reset").hidden = !changed;
   $("#rank-list").innerHTML = order.map((id, k) => {
     const p = PLACES[id], was = base.indexOf(id), d = was - k;
@@ -717,7 +717,7 @@ function renderResult(shared) {
   $("#result-card").innerHTML = `
     <div class="rc-head">${TROPHY}
       <span class="kicker">Final Result</span>
-      <h1>우리들의 맛집 월드컵 결과</h1>
+      <h1>여기 가는거 어때요?</h1>
       <div class="people">${peopleHtml()}</div>
     </div>
     <div class="rc-win">
