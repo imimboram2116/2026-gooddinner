@@ -45,7 +45,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .issue { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--ink-3); padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
 .issue .issue-tag { font-weight: 700; letter-spacing: .14em; color: var(--accent); }
 .people { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
-.people span { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--beige); color: var(--ink-2); }
+.people span { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: var(--beige); color: var(--ink-2); transition: background .2s, color .2s; }
+#people-home span.me { background: var(--accent); color: #fff; }
 .count-row { margin: 40px 0 16px; padding-top: 16px; border-top: 2px solid var(--ink); }
 .count-row .sec-no { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--accent); }
 .count-row .sec-title { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
@@ -655,7 +656,7 @@ $("#duel").onclick = e => {
     renderDuel(true);
   }, 650);
 };
-$("#start").onclick = () => askWho("누구세요?", name => { me = name; startCup(); });
+$("#start").onclick = () => { if (me) startCup(); else askWho("누구세요~?", name => { setMe(name); startCup(); }); };
 $("#cup-exit").onclick = () => { show("home"); };
 
 /* ───────── D. 순위 조정 ───────── */
@@ -736,8 +737,12 @@ function notifyDecision(name) {
   });
   try { fetch(NOTIFY_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, keepalive: true }); } catch {}
 }
-/* 누구인지는 "장소 고르기 가보자고"를 누를 때 고른다. 공유 링크로 들어와 바로 순위를 고친 경우처럼 아직 모르면 결정할 때 묻는다. */
+/* 누구인지는 페이지를 열 때 묻는다. 그때 닫았거나 공유 링크로 들어온 경우는 시작하거나 결정할 때 다시 묻는다. */
 let me = "", whoNext = null;
+function setMe(name) {
+  me = name;
+  document.querySelectorAll("#people-home span").forEach(el => el.classList.toggle("me", el.textContent === name));
+}
 function askWho(title, next) { $("#who-title").textContent = title; whoNext = next; $("#who").hidden = false; }
 $("#who-names").innerHTML = PEOPLE.map(n => `<button data-name="${esc(n)}">${esc(n)}</button>`).join("");
 $("#who-cancel").onclick = () => { $("#who").hidden = true; };
@@ -751,7 +756,9 @@ function decide(name) {
   notifyDecision(name);
   renderResult(false); show("result"); history.replaceState(null, "", resultUrl().replace(location.origin, ""));
 }
-$("#confirm").onclick = () => { if (me) decide(me); else askWho("누가 정했나요?", name => { me = name; decide(name); }); };
+$("#confirm").onclick = () => { if (me) decide(me); else askWho("누가 정했나요?", name => { setMe(name); decide(name); }); };
+// 처음 들어오면 누구인지부터 묻는다. 공유받은 결과 링크(#r=)로 들어온 경우는 결과를 먼저 보여준다.
+if (!/^#r=/.test(location.hash)) askWho("누구세요~?", setMe);
 
 /* ───────── E. 결과 + 공유 ───────── */
 const SHOW_PRICE = /(^#|&)price(&|$)/.test(location.hash);
