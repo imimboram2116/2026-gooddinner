@@ -192,7 +192,8 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
 .duel.chosen .vs { opacity: 0; transition: opacity .2s; }
 .duel.enter .pick { animation: fadeUp .35s ease both; }
 .duel.enter .pick + .pick { animation-delay: .06s; }
-.pick-more { position: absolute; top: 12px; left: 12px; background: rgba(42,33,28,.6); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
+.pick .ph { position: relative; }
+.pick-more { position: absolute; right: 12px; bottom: 12px; background: rgba(42,33,28,.6); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
 .win-mark { position: absolute; top: 12px; right: 12px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 999px; opacity: 0; transform: scale(.8); transition: .25s; }
 .pick { position: relative; }
 .duel.chosen .pick.win .win-mark { opacity: 1; transform: none; }
@@ -621,9 +622,8 @@ function renderDuel(enter) {
   $("#steps").innerHTML = cup.stages.map((s, k) => `<span class="${k < cup.stage ? "done" : k === cup.stage ? "on" : ""}">${s}</span>`).join("");
   const card = id => { const p = PLACES[id]; return `
     <button class="pick" data-id="${id}" aria-label="${esc(p.name)} 선택">
-      <div class="ph"><img referrerpolicy="no-referrer" src="${img(p)}" alt=""></div>
+      <div class="ph"><img referrerpolicy="no-referrer" src="${img(p)}" alt=""><span class="pick-more" data-more="${id}" role="button" aria-label="${esc(p.name)} 다시 보기">다시 보기</span></div>
       <span class="win-mark">선택!</span>
-      <span class="pick-more" data-more="${id}" role="button" aria-label="${esc(p.name)} 자세히 보기">자세히</span>
       <div class="pick-body">
         <h3>${esc(p.name)}</h3>
         <div class="when">${whenHtml(p)}</div>
