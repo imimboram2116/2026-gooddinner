@@ -314,9 +314,6 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
       <div class="shared-note" id="shared-note" hidden>친구가 공유한 결과예요</div>
       <article class="result-card" id="result-card"></article>
       <div class="share">
-        <button class="btn kakao" id="kakao">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.86 1.88 5.37 4.7 6.78-.2.74-.75 2.7-.86 3.12-.13.52.19.51.4.37.17-.11 2.62-1.78 3.68-2.5.68.1 1.38.15 2.08.15 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>
-          카카오톡 단톡방에 공유</button>
         <div class="share-row">
           <button class="btn ghost" id="copy">결과 링크 복사</button>
           <button class="btn ghost" id="edit">순위 다시 고치기</button>
@@ -834,7 +831,6 @@ async function shareKakao() {
   if (navigator.share) { try { await navigator.share({ title: "연말파티, 여기로 정했다!", text, url }); } catch {} return; }
   copyLink();
 }
-$("#kakao").onclick = shareKakao;
 $("#copy").onclick = copyLink;
 $("#edit").onclick = () => { show("rank"); renderRank(); };
 $("#again").onclick = () => { history.replaceState(null, "", location.pathname + (SHOW_PRICE ? "#price" : "")); base = []; order = []; show("home"); };
