@@ -374,7 +374,7 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
    후보 정보는 캐치테이블 매장 페이지에서 옮겨 적었다 (2026-12-07 확인).
    price: 그 시간대 코스 1인 가격(원, 주류 별도), course: 그 가격의 코스 이름
    img: 대표 사진 주소, link: 캐치테이블 매장 링크, seat: 좌석 메모(룸 등) */
-const PEOPLE = ["소이", "기용", "선용", "보람"];
+const PEOPLE = ["쏘이", "기용", "선용", "보람"];
 const CT = "https://ugc-images.catchtable.co.kr/";
 const PLACES = [
   { name: "아카리 청담", city: "서울", date: "2026-12-26", time: "14:00", seat: "메인 다찌", area: "청담", kind: "스시 오마카세",
@@ -844,6 +844,7 @@ $("#who-names").onclick = e => {
   whoNext(b.dataset.name);
 };
 function decide(name) {
+  resultBy = name;
   notifyDecision(name);
   renderResult(false); show("result"); history.replaceState(null, "", resultUrl().replace(location.origin, ""));
 }
@@ -855,7 +856,10 @@ if (!/^#r=/.test(location.hash)) askWho("혹시 누구시죠👀?", setMe);
 const SHOW_PRICE = /(^#|&)price(&|$)/.test(location.hash);
 document.body.classList.toggle("show-price", SHOW_PRICE);
 addEventListener("hashchange", () => { if (/(^#|&)price(&|$)/.test(location.hash) !== SHOW_PRICE) location.reload(); });
-const resultUrl = () => `${location.origin}${location.pathname}#r=${order.join(".")}${jjim.size ? `&j=${[...jjim].join(".")}` : ""}${SHOW_PRICE ? "&price" : ""}`;
+/* 결과 제목의 "OO가 고른 랭킹": 고른 사람을 PEOPLE 순번(&n=)으로 링크에 담는다. 받침이 있으면 "이", 없으면 "가". */
+let resultBy = "";
+const subj = n => n + ((n.charCodeAt(n.length - 1) - 0xAC00) % 28 ? "이" : "가");
+const resultUrl = () => `${location.origin}${location.pathname}#r=${order.join(".")}${jjim.size ? `&j=${[...jjim].join(".")}` : ""}${PEOPLE.includes(resultBy) ? `&n=${PEOPLE.indexOf(resultBy)}` : ""}${SHOW_PRICE ? "&price" : ""}`;
 const TROPHY = `<svg class="trophy" viewBox="0 0 64 64" fill="currentColor"><path d="M18 8h28v6h8c0 9-5 15-12 16.6-1.7 4.5-5 7.6-8 8.6V46h7v6H23v-6h7v-6.8c-3-1-6.3-4.1-8-8.6C15 29 10 23 10 14h8V8zm28 12v4.7c2.6-1.4 4.4-3.8 4.9-6.7H46v2zM18 18h-4.9c.5 2.9 2.3 5.3 4.9 6.7V18z"/><rect x="19" y="54" width="26" height="4" rx="2"/></svg>`;
 function renderResult(shared) {
   const w = PLACES[order[0]];
@@ -863,8 +867,7 @@ function renderResult(shared) {
   $("#result-card").innerHTML = `
     <div class="rc-head">${TROPHY}
       <span class="kicker">Final Result</span>
-      <h1>여기 가는거 어때요?</h1>
-      <div class="people">${peopleHtml()}</div>
+      <h1>${resultBy ? `${esc(subj(resultBy))} 고른 랭킹` : "여기 가는거 어때요?"}</h1>
     </div>
     <div class="rc-win">
       <div class="ph"><img referrerpolicy="no-referrer" src="${img(w, 1000)}" alt="${esc(w.name)} 대표 사진"></div>
@@ -924,12 +927,13 @@ $("#again").onclick = () => { history.replaceState(null, "", location.pathname +
 
 // 공유 링크로 들어온 경우: #r=3.1.5... 이면 결과 화면을 바로 보여준다
 (() => {
-  const m = location.hash.match(/^#r=([\d.]+)(?:&j=([\d.]+))?(?:&price)?$/); if (!m) return;
+  const m = location.hash.match(/^#r=([\d.]+)(?:&j=([\d.]+))?(?:&n=(\d+))?(?:&price)?$/); if (!m) return;
   const ids = m[1].split(".").map(Number);
   const valid = ids.length === PLACES.length && new Set(ids).size === ids.length && ids.every(i => i >= 0 && i < PLACES.length);
   if (!valid) return;
   order = ids; base = ids.slice();
   jjim = new Set((m[2] || "").split(".").filter(Boolean).map(Number).filter(i => WAITLIST[i]));
+  resultBy = PEOPLE[+m[3]] || "";
   renderResult(true); show("result");
 })();
 </script>
