@@ -430,6 +430,14 @@ const PLACES = [
     policy: "전날 취소 50%, 당일 취소 100% 위약금",
     hours: "매일 점심 12:00~15:00, 저녁 18:00~22:00 (라스트오더 20:30)",
     address: "경기 성남시 대장동, 힐스테이트 6단지 맞은편 주택상가 (매장 앞 6대 무료 주차)", link: "https://app.catchtable.co.kr/ct/shop/sushiharuku" },
+  { name: "하루 판교", city: "경기", date: "2026-12-26", time: "18:00", seat: "", area: "판교", kind: "수타소바와 덴푸라 오마카세",
+    concept: "일본 정통 방식으로 뽑아낸 수타 소바와 덴푸라", tags: ["수타 소바", "자루소바", "녹차 소금 덴푸라", "프라이빗 룸"],
+    priceText: "1~10만원 (점심, 저녁 동일가)", course: "", // 코스 가격 확인 전이라 캐치테이블 가격대만 표시
+    img: "assets/haru-1.jpg", imgs: ["assets/haru-2.jpg", "assets/haru-3.jpg", "assets/haru-4.jpg"],
+    summary: "일본 현지 요리학교 출신이 직접 제분하여 만드는 정통 수타 소바와 덴푸라 오마카세를 선보여요.",
+    policy: "최대 12명 예약, 예약금 0원",
+    hours: "화요일 11:00~21:30 (다른 요일은 확인 전)",
+    address: "판교역에서 764m", link: "https://app.catchtable.co.kr/ct/shop/Haru032" },
 ];
 
 /* 빈자리 대기 중인 곳: 구경만 하고 월드컵에는 넣지 않는다. 찜콩한 곳은 결과와 공유 링크에 함께 실린다.
@@ -479,11 +487,13 @@ const KAKAO_JS_KEY = "";
 /* ───────── 도구 ───────── */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const src = (path, big) => CT + path + (big ? "" : "?resizeType=details500");
+const src = (path, big) => path.startsWith("assets/") ? path : CT + path + (big ? "" : "?resizeType=details500");
 const img = (p, w = 500) => src(p.img, w > 500);
 // 대표 사진 + 추가 사진을 옆으로 넘기는 슬라이드 (자동으로 넘어감)
 const slides = (p, big) => { const g = [p.img, ...(p.imgs || [])]; return `<div class="track">${g.map((x, k) => `<img referrerpolicy="no-referrer" src="${src(x, big)}" alt="" loading="${k ? "lazy" : "eager"}">`).join("")}</div>${g.length > 1 ? `<div class="dots">${g.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>` : ""}`; };
 const won = n => n >= 10000 ? (n / 10000).toFixed(n % 10000 ? 1 : 0) + "만원" : n.toLocaleString() + "원";
+// 코스 가격이 아직 없는 곳은 priceText(가격대)를 대신 보여준다
+const pr = p => p.price ? won(p.price) : esc(p.priceText);
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const fmtDate = d => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}월 ${t.getDate()}일 (${DOW[t.getDay()]})`; };
 const shortDate = d => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}/${t.getDate()}(${DOW[t.getDay()]})`; };
@@ -633,7 +643,7 @@ function openSheet(p, w) {
       </div>${$("#rank").classList.contains("on") ? jjimBtn(w) : ""}` : `<div class="facts">
         <div class="fact"><small>날짜</small><strong>${fmtDate(p.date)}</strong></div>
         <div class="fact"><small>예약 시간</small><strong class="num">${p.time}${p.seat ? ` (${esc(p.seat)})` : ""}</strong></div>
-        <div class="fact wide price-el"><small>1인 코스 가격 (주류 별도), ${esc(p.course)}</small><strong class="num" style="color:var(--accent-dark);font-size:22px">${p.price.toLocaleString()}원</strong></div>
+        <div class="fact wide price-el"><small>1인 코스 가격 (주류 별도)${p.course ? `, ${esc(p.course)}` : ""}</small><strong class="num" style="color:var(--accent-dark);font-size:22px">${p.price ? p.price.toLocaleString() + "원" : esc(p.priceText)}</strong></div>
       </div>${p.freeCancel ? `<p class="policy"><b>${esc(p.freeCancel)}까지 무료 취소</b></p>` : ""}${p.policy ? `<p class="policy">${esc(p.policy)}</p>` : ""}`}
       ${p.menu ? `<div class="sec"><h4>대표 메뉴</h4><ul class="menu-list">${p.menu.map(([m, pr]) => `<li><span>${esc(m)}</span><b class="num price-el">${esc(pr)}</b></li>`).join("")}</ul></div>` : ""}
       ${p.summary ? `<div class="sec"><h4>캐치테이블 요약</h4><div class="why">${esc(p.summary)}</div></div>` : ""}
@@ -718,7 +728,7 @@ function renderDuel(enter) {
       <div class="pick-body">
         <h3>${esc(p.name)}</h3>
         <div class="when">${whenHtml(p)}</div>
-        <div class="p price-el"><small>1인 코스</small><strong class="num">${won(p.price)}</strong></div>
+        <div class="p price-el"><small>1인 코스</small><strong class="num">${pr(p)}</strong></div>
       </div>
       <div class="pick-actions">
         <button class="pick-more" data-more="${id}" aria-label="${esc(p.name)} 자세히 보기">자세히 보기 ${ARROW}</button>
@@ -773,7 +783,7 @@ function renderRank() {
   $("#rank-list").innerHTML = order.map((id, k) => {
     const p = PLACES[id], was = base.indexOf(id), d = was - k;
     const delta = d ? `<span class="delta ${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>` : "";
-    const sub = `<span class="num" style="display:block">${shortDate(p.date)} ${p.time}</span><span class="num" style="display:block;font-weight:700;color:var(--ink)"><span class="price-el">${won(p.price)}</span>${delta}</span>`;
+    const sub = `<span class="num" style="display:block">${shortDate(p.date)} ${p.time}</span><span class="num" style="display:block;font-weight:700;color:var(--ink)"><span class="price-el">${pr(p)}</span>${delta}</span>`;
     const ctrl = `<div class="ctrl">
         <button class="mv" data-mv="-1" aria-label="위로" ${k === 0 ? "disabled" : ""}>${UP}</button>
         <button class="mv" data-mv="1" aria-label="아래로" ${k === order.length - 1 ? "disabled" : ""}>${DOWN}</button>
@@ -891,11 +901,11 @@ function renderResult(shared) {
       <div class="facts three" style="grid-template-columns:1fr 1fr 1fr">
         <div class="fact"><small>날짜</small><strong style="font-size:15px">${shortDate(w.date)}</strong></div>
         <div class="fact"><small>시간</small><strong class="num" style="font-size:15px">${w.time}</strong></div>
-        <div class="fact price-el"><small>1인 코스</small><strong class="num" style="font-size:15px;color:var(--accent-dark)">${won(w.price)}</strong></div>
+        <div class="fact price-el"><small>1인 코스</small><strong class="num" style="font-size:15px;color:var(--accent-dark)">${pr(w)}</strong></div>
       </div>
     </div>
     <ol class="rc-list">${order.slice(1).map((id, k) => { const p = PLACES[id]; return `
-      <li><span class="r num">${k + 2}</span><span class="n">${esc(p.name)}<small>${shortDate(p.date)} ${p.time}${p.seat ? ` ${esc(p.seat)}` : ""}</small></span><span class="pr num price-el">${won(p.price)}</span></li>`; }).join("")}</ol>
+      <li><span class="r num">${k + 2}</span><span class="n">${esc(p.name)}<small>${shortDate(p.date)} ${p.time}${p.seat ? ` ${esc(p.seat)}` : ""}</small></span><span class="pr num price-el">${pr(p)}</span></li>`; }).join("")}</ol>
     ${jjim.size ? `<div class="rc-jjim"><h4>빈자리 나면 여기 도전!</h4>${[...jjim].map(i => `<p>${esc(WAITLIST[i].name)}<small>${WAITLIST[i].slots.join(", ")}</small></p>`).join("")}</div>` : ""}`;
   $("#edit").parentElement.style.gridTemplateColumns = shared ? "1fr" : "1fr 1fr";
   $("#edit").hidden = shared;
