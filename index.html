@@ -178,7 +178,6 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
 .steps span.done { color: var(--accent); }
 .duel { position: relative; display: grid; gap: 12px; margin: 18px 0 28px; }
 .pick { display: block; width: 100%; text-align: left; background: var(--paper); border-radius: 20px; overflow: hidden; transition: transform .3s ease, opacity .3s ease; }
-.pick:active { transform: scale(.985); }
 .pick .ph { aspect-ratio: 16 / 9; background: var(--beige); }
 .pick-body { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: end; padding: 12px 16px 14px; }
 .pick h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.25; }
@@ -186,14 +185,19 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
 .pick .p { grid-row: 1 / span 2; grid-column: 2; text-align: right; }
 .pick .p small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 600; }
 .pick .p strong { font-size: 18px; font-weight: 800; }
-.vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 900; font-size: 17px; font-style: italic; letter-spacing: -0.02em; border: 4px solid var(--bg); }
+.vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 900; font-size: 17px; font-style: italic; letter-spacing: -0.02em; border: 4px solid var(--bg); pointer-events: none; }
 .duel.chosen .pick.win { transform: scale(1.02); box-shadow: 0 0 0 3px var(--accent); }
 .duel.chosen .pick.lose { opacity: .25; transform: scale(.96); }
 .duel.chosen .vs { opacity: 0; transition: opacity .2s; }
 .duel.enter .pick { animation: fadeUp .35s ease both; }
 .duel.enter .pick + .pick { animation-delay: .06s; }
 .pick .ph { position: relative; }
-.pick-more { position: absolute; right: 12px; bottom: 12px; background: rgba(42,33,28,.6); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
+.pick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+.pick-actions button { min-height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; font-weight: 700; transition: transform .15s ease; }
+.pick-actions button:active { transform: scale(.97); }
+.pick-more { background: var(--beige); color: var(--ink-2); }
+.pick-more svg { width: 14px; height: 14px; }
+.pick-choose { background: var(--accent); color: #fff; font-weight: 800; }
 .win-mark { position: absolute; top: 12px; right: 12px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 999px; opacity: 0; transform: scale(.8); transition: .25s; }
 .pick { position: relative; }
 .duel.chosen .pick.win .win-mark { opacity: 1; transform: none; }
@@ -292,7 +296,7 @@ body:not(.show-price) .facts.three { grid-template-columns: 1fr 1fr !important; 
     <div class="feed" id="feed"></div>
     <section class="wait-sec">
       <div class="count-row wait-head" style="margin-top:56px"><span class="sec-no">PART 2</span><div class="sec-title"><h2>빈자리 대기 중</h2><span class="cnt num"><span id="wcount"></span>곳</span></div></div>
-      <p class="wait-lead">사실은 여기가 가고 싶었... 빈자리가 나면 시도는 해보려고요.<br>이 중에서 마음에 드는데가 있다면 찜콩해봐요</p>
+      <p class="wait-lead">혹시나 하는 마음에 대기 걸어둔 레스토랑들도 있어요. 한번 둘러보세요!</p>
       <div class="feed" id="wfeed"></div>
     </section>
     <div class="cta-bar"><button class="btn" id="start">장소 고르기 가보자고
@@ -514,7 +518,7 @@ function renderWait() {
       <h3>${esc(p.name)}</h3>
       <p class="menu">${esc(p.city)} ${esc(p.area)} | ${esc(p.kind)}</p>
       <div class="card-foot"><div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div>
-      <div class="wait-foot"><span class="more">자세히 보기 ${ARROW}</span>${jjimBtn(i)}</div>
+      <div class="wait-foot"><span class="more">자세히 보기 ${ARROW}</span></div>
     </div>
   </div>`).join("");
   $("#wfeed").innerHTML = html;
@@ -615,7 +619,7 @@ function openSheet(p, w) {
       ${isWait ? `<div class="facts">
         <div class="fact wide"><small>빈자리 대기 중인 날짜 (4명)</small><div class="slots" style="margin-top:6px">${p.slots.map(t => `<span class="slot">${esc(t)}</span>`).join("")}</div>${p.openNote ? `<p class="open-note">${esc(p.openNote)}</p>` : ""}</div>
         <div class="fact wide price-el"><small>1인 코스 가격 (주류 별도)</small><strong class="num" style="color:var(--accent-dark)">${esc(p.priceText)}</strong></div>
-      </div>${jjimBtn(w)}` : `<div class="facts">
+      </div>${$("#rank").classList.contains("on") ? jjimBtn(w) : ""}` : `<div class="facts">
         <div class="fact"><small>날짜</small><strong>${fmtDate(p.date)}</strong></div>
         <div class="fact"><small>예약 시간</small><strong class="num">${p.time}${p.seat ? ` (${esc(p.seat)})` : ""}</strong></div>
         <div class="fact wide price-el"><small>1인 코스 가격 (주류 별도), ${esc(p.course)}</small><strong class="num" style="color:var(--accent-dark);font-size:22px">${p.price.toLocaleString()}원</strong></div>
@@ -697,22 +701,27 @@ function renderDuel(enter) {
   $("#bar").style.width = `${(cup.done / cup.total) * 100}%`;
   $("#steps").innerHTML = cup.stages.map((s, k) => `<span class="${k < cup.stage ? "done" : k === cup.stage ? "on" : ""}">${s}</span>`).join("");
   const card = id => { const p = PLACES[id]; return `
-    <button class="pick" data-id="${id}" aria-label="${esc(p.name)} 선택">
-      <div class="ph"><img referrerpolicy="no-referrer" src="${img(p)}" alt=""><span class="pick-more" data-more="${id}" role="button" aria-label="${esc(p.name)} 다시 보기">다시 보기</span></div>
+    <div class="pick" data-id="${id}">
+      <div class="ph"><img referrerpolicy="no-referrer" src="${img(p)}" alt=""></div>
       <span class="win-mark">선택!</span>
       <div class="pick-body">
         <h3>${esc(p.name)}</h3>
         <div class="when">${whenHtml(p)}</div>
         <div class="p price-el"><small>1인 코스</small><strong class="num">${won(p.price)}</strong></div>
       </div>
-    </button>`; };
+      <div class="pick-actions">
+        <button class="pick-more" data-more="${id}" aria-label="${esc(p.name)} 자세히 보기">자세히 보기 ${ARROW}</button>
+        <button class="pick-choose" aria-label="${esc(p.name)} 선택하기">선택하기</button>
+      </div>
+    </div>`; };
   const duel = $("#duel");
   duel.className = "duel" + (enter ? " enter" : "");
   duel.innerHTML = card(r[cup.i]) + `<div class="vs">VS</div>` + card(r[cup.i + 1]);
 }
 $("#duel").onclick = e => {
   const more = e.target.closest(".pick-more"); if (more) return openSheet(PLACES[+more.dataset.more]);
-  const pick = e.target.closest(".pick"); if (!pick || cup.locked) return;
+  const hit = e.target.closest(".pick-choose"); if (!hit || cup.locked) return;
+  const pick = hit.closest(".pick");
   cup.locked = true;
   const win = +pick.dataset.id, r = cup.round, lose = r[cup.i] === win ? r[cup.i + 1] : r[cup.i];
   const duel = $("#duel");
