@@ -494,6 +494,7 @@ const slides = (p, big) => { const g = [p.img, ...(p.imgs || [])]; return `<div 
 const won = n => n >= 10000 ? (n / 10000).toFixed(n % 10000 ? 1 : 0) + "만원" : n.toLocaleString() + "원";
 // 코스 가격이 아직 없는 곳은 priceText(가격대)를 대신 보여준다
 const pr = p => p.price ? won(p.price) : esc(p.priceText);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const fmtDate = d => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}월 ${t.getDate()}일 (${DOW[t.getDay()]})`; };
 const shortDate = d => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}/${t.getDate()}(${DOW[t.getDay()]})`; };
@@ -507,9 +508,10 @@ $("#people-home").innerHTML = peopleHtml();
 
 /* ───────── A. 후보 목록 ───────── */
 $("#count").textContent = PLACES.length;
-$("#feed").innerHTML = PLACES.map((p, i) => `
+// 카드 목록은 열 때마다 순서를 섞는다 (번호는 화면에 보이는 순서)
+$("#feed").innerHTML = shuffle(PLACES.map((_, i) => i)).map((i, k) => { const p = PLACES[i]; return `
   <button class="card" data-id="${i}" aria-label="${esc(p.name)} 상세 보기">
-    <div class="ph">${slides(p)}<span class="idx num">${String(i + 1).padStart(2, "0")}</span></div>
+    <div class="ph">${slides(p)}<span class="idx num">${String(k + 1).padStart(2, "0")}</span></div>
     <div class="card-body">
       <div class="when">${whenHtml(p)}</div>
       <h3>${esc(p.name)}</h3>
@@ -519,7 +521,7 @@ $("#feed").innerHTML = PLACES.map((p, i) => `
       </div>
       <span class="more">자세히 보기 ${ARROW}</span>
     </div>
-  </button>`).join("");
+  </button>`; }).join("");
 $("#feed").onclick = e => { const c = e.target.closest(".card"); if (c) openSheet(PLACES[+c.dataset.id]); };
 
 const HEART = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
@@ -699,7 +701,6 @@ addEventListener("keydown", e => { if (e.key === "Escape" && sheet.classList.con
    규칙: 후보 수가 2의 거듭제곱(8, 16)이면 바로 토너먼트.
    아니면(예: 10곳) 먼저 예선을 치러 8강을 맞춘다. 10곳이면 무작위 4곳이 예선 2경기, 나머지 6곳은 8강 직행.
    최종 순위: 우승 > 결승 탈락 > 준결승 탈락(같은 단계는 원래 목록 순서) > 8강 탈락 > 예선 탈락 */
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const roundLabel = n => n === 2 ? "결승" : n === 4 ? "준결승" : `${n}강`;
 let cup;
 function startCup() {
